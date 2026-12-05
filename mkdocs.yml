@@ -1,0 +1,133 @@
+site_name: Noble Fates Modding
+site_url: https://satoru8.gitlab.io/noble-fates-mods/
+repo_name: noble-fates-modding
+repo_url: https://github.com/satoru8/noble-fates-modding
+
+plugins:
+  # - info      # Debug info
+
+# copyright: >
+#   Copyright &copy; 2024 – <a href="#__consent">Change cookie settings</a>
+
+extra:
+  consent:
+    title: Cookie consent
+    description: >-
+      We use cookies to recognize your repeated visits and preferences, as well
+      as to measure the effectiveness of your documentation and whether users
+      find what they're searching for.
+    actions:
+      - accept
+      - reject
+      - manage
+    # cookies:
+    #   analytics: Google Analytics
+  generator: false
+  analytics:
+    provider: google
+    property: G-BJCF88B24F
+    feedback:
+      title: Was this page helpful?
+      ratings:
+        - icon: material/emoticon-happy-outline
+          name: This page was helpful
+          data: 1
+          note: >-
+            Thanks for your feedback!
+        - icon: material/emoticon-sad-outline
+          name: This page could be improved
+          data: 0
+          note: >-
+            Thanks for your feedback!
+  social:
+    - icon: fontawesome/brands/steam
+      link: https://steamcommunity.com/app/1769420/workshop/
+      name: Steam Workshop
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Setting Up: modding/setup.md
+      - Octdat Basics: modding/octdatBasics.md
+      - VSCode Extension: modding/octdatExtension.md
+      - First Mod: modding/firstMod.md
+      - New Items: modding/newItem.md
+      - Textures & Materials: modding/textures.md
+      - Understanding Types: modding/types.md
+      - Example: modding/example.md
+      - First Code Mod: modding/firstCodeMod.md
+      - Managers & Lifecycle: modding/managers.md
+  - Blender:
+      - Setup: blender/setup.md
+      - Basics: blender/basics.md
+      - Character Creation: blender/characters.md
+  - Octdat Reference:
+      - Keywords: octdat/keywords.md
+  - Blender Reference:
+      - Materials: blender/materials.md
+  - Mod References:
+      - NF Core:
+          - Overview: modReferences/nfCore/index.md
+          - Logging & Settings: modReferences/nfCore/logging-settings.md
+          - Tools & Hotkeys: modReferences/nfCore/tools.md
+          - UI & Windows: modReferences/nfCore/ui.md
+          - World & Entities: modReferences/nfCore/world.md
+          - Data & Save: modReferences/nfCore/data.md
+          - Timing: modReferences/nfCore/timing.md
+          - Lighting & Indicators: modReferences/nfCore/lighting.md
+          - Localization: modReferences/nfCore/localization.md
+          - Inter-Mod APIs (Bus): modReferences/nfCore/bus.md
+      - NF Wiki:
+          - Overview: modReferences/nfWiki/index.md
+          - Wiki Authoring: modReferences/nfWiki/authoring.md
+          - Wiki Api: modReferences/nfWiki/api.md
+          - Contributing: modReferences/nfWiki/contributing.md
+      - The Aether:
+          - Overview: modReferences/aether/info.md
+          - Octdat Configuration: modReferences/aether/octdat.md
+          - Code Reference: modReferences/aether/code.md
+
+theme:
+  name: material
+  favicon: ./assets/logo.png
+  logo: ./assets/logo.png
+  icon:
+    repo: fontawesome/brands/github # Specifies the icon for the repository link
+  extra:
+    social:
+      - icon: fontawesome/brands/steam
+        link: https://steamcommunity.com/app/1769420/workshop/
+        name: Steam Workshop
+  features:
+    - navigation.instant # Loads pages instantly for a better user experience
+    - navigation.instant.prefetch # Prefetches pages for even faster navigation
+    - navigation.instant.progress # Shows a progress bar during navigation if needed
+    # - navigation.tabs              # Organizes top-level navigation items into tabs
+    - navigation.footer # Adds a footer for additional navigation or information
+    - navigation.path # Displays the current page path for easier navigation
+    - navigation.top # Adds a "Back to Top" button for convenience
+    # - navigation.sections          # Adds a "Table of Contents" for easier navigation
+    - search.share # Enables sharing search results via URL
+    - toc.integrate # Integrates the table of contents with the main content
+
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to Auto Mode(system preference)
