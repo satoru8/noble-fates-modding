@@ -14,6 +14,7 @@ public interface IAetherPowerSource
 {
     PropActor prop { get; }
     List<AetherConsumerFacet> poweredDevices { get; }
+    string aetherNetworkId { get; }
 }
 
 // Implemented by consumer types
@@ -38,10 +39,15 @@ Handles aether generation and distribution.
 **Aether Distribution:**
 
 1. Find all consumers within horizontal and vertical range
-2. Sort by distance (closest first)
-3. Allocate aether up to `baseOutput` limit
-4. Handle relay connections (up to `maxRelays`)
-5. Notify consumers of aether state changes
+2. Filter to consumers on the same network (`networkId` must match the generators)
+3. Sort by distance (closest first)
+4. Allocate aether up to `baseOutput` limit
+5. Handle relay connections (up to `maxRelays`)
+6. Notify consumers of aether state changes
+
+**Network Isolation:**
+
+The network filter is applied inside the scan itself, covering both the direct range scan and the relay chaining scan. Because relays are discovered through the consumer scan, a relay on a different network is never even seen, so chains can never cross networks. `AetherConsumerFacet.AddPowerSource` additionally rejects mismatched sources as a defensive check, so custom code cannot accidentally wire networks together either.
 
 ## AetherConsumerFacet
 

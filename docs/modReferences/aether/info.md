@@ -13,6 +13,8 @@ The Aether mod introduces a wireless energy network where:
 
 All aether transmission is wireless and range-based, creating an aether field.
 
+The system supports multiple independent networks. The Aether mod itself runs on the default network, and other mods can define their own isolated networks (for example "Wireless Electricity") purely through octdat configuration. Devices on different networks never interact, even when physically overlapping.
+
 ## System Components
 
 #### 1. AetherManager
@@ -22,6 +24,8 @@ The central manager that tracks all aether sources and consumers.
 - Maintains lists of all generators, consumers, and relays
 - Handles registration/unregistration of components
 - Cleans up destroyed components
+
+The manager is a singleton shared by all networks. Network isolation is not enforced by separate managers but by filtering: every device carries a `networkId` from its octdat facet type, and generators only power consumers with a matching id. Registries track devices across all networks, while scans and stats are filtered per network.
 
 #### 2. Aether Sources (Generators)
 
@@ -70,6 +74,8 @@ Extend the aether network by receiving aether and retransmitting it.
 ### For Modders
 
 Start with the [Octdat Configuration](octdat.md) section to see how to create powered devices without writing code. If you need custom behavior, check the [Code Reference](code.md) for extending the system.
+
+To build on this system, depend on the **Aether Core** library mod (the one shipping `AetherCore.dll`) and declare your props in octdat. Never copy `AetherCore.dll` into your own mod: the game would load every type twice, one copy shadows the other, and octdat injection of newer fields silently fails. This applies to extending the existing aether network with new devices, and to defining your own independent network with `networkId` (see [Your Own Network](octdat.md#6-your-own-network-wireless-electricity-example)).
 
 ### Basic Octdat Facet & Prop example
 

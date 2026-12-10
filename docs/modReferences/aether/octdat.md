@@ -296,6 +296,139 @@ The Aether system is designed to work primarily through octdat configuration. Yo
 }
 ```
 
+### 6. Your Own Network (Wireless Electricity Example)
+
+Generators, consumers, relays, and batteries all carry a `networkId`. Devices only interact with other devices on the same network, so a content-only mod can define a completely independent power system with octdat alone, no code required. The Aether mod itself is simply the default network (empty `networkId`).
+
+```octdat
+{
+    id MyMod.Props.WirelessGenerator
+    type AetherGeneratorPropType
+    actorType = AetherGeneratorPropActor
+
+    name = Wireless Generator
+    description = Converts fuel into wireless electricity.
+
+    category = <MyMod.Categories.Power>
+    selectionMode = Tile
+    buildingMode = Props
+
+    facets =
+    [
+        {
+            id .Generator
+            type AetherGeneratorFacetType
+            facetClass = AetherGeneratorFacet
+
+            // Network identity. Every device in your system uses the same id
+            networkId = wireless
+            networkDisplayName = Wireless Electricity
+
+            fuelType = <Aether.Items.AetherFuel>
+            fuelPerHour = 20
+            baseOutput = 50
+            aetherRange = 5
+        }
+    ]
+
+    prefabs =
+    [
+        {
+            type Prefab
+            path = /Assets/MyGenerator.fbx
+            name = Wireless Generator
+            behavior = PropBehavior
+        }
+    ]
+}
+```
+
+```octdat
+{
+    id MyMod.Props.WirelessLamp
+    type AetherConsumerQtrPropType
+    actorType = AetherConsumerQtrPropActor
+
+    name = Wireless Lamp
+    description = A lamp powered by wireless electricity.
+
+    category = <MyMod.Categories.Power>
+    selectionMode = QtrTile
+    buildingMode = QtrTileProps
+
+    facets =
+    [
+        {
+            id .Consumer
+            type AetherConsumerFacetType
+            facetClass = AetherConsumerFacet
+
+            // Must match the generators networkId exactly
+            networkId = wireless
+            networkDisplayName = Wireless Electricity
+
+            aetherConsumption = 5
+        }
+    ]
+
+    prefabs =
+    [
+        {
+            type Prefab
+            path = /Assets/MyLamp.fbx
+            name = Wireless Lamp
+            behavior = PropBehavior
+        }
+    ]
+}
+```
+
+**Network isolation rules:**
+
+- A generator only powers consumers whose `networkId` matches its own. A wireless lamp sitting next to an Aether generator stays dark, and vice versa.
+- Relays only chain within their own network. A relay with `networkId = wireless` never extends an Aether field, and an Aether relay never extends a wireless one.
+- Batteries and relays inherit `networkId` from the consumer facet type, since their facet types derive from it. Set it the same way as any consumer.
+- Network identity is type configuration, not save data. Existing saves load without migration, and changing a types `networkId` in a mod update simply re-sorts devices on the next scan.
+- `networkDisplayName` is what players see in status messages like "No Wireless Electricity" and in the network stats window. If omitted, the raw `networkId` is shown. Devices on the default network (empty `networkId`) use the managers `aetherName`, which is "Aether" unless the core mod renames it.
+- The stats window opened from a generator shows only that generators network.
+
+### 7. Temperature Consumer (Aether Cooler Example)
+
+Devices that heat or cool a room when powered, without any fuel. This composes two facets on one prop: an ordinary consumer facet for power, plus `AetherTemperatureFacet` for temperature output.
+
+```octdat
+facets =
+[
+    {
+        id .Consumer
+        type AetherConsumerFacetType
+        facetClass = AetherConsumerFacet
+
+        aetherConsumption = 25
+        allowMultipleAetherSources = true
+    }
+    {
+        id .Temperature
+        // FuelBurnerPropFacetType with no fuelType: all fuel machinery
+        // (fuel line, refuel commands, burning) disables itself
+        type FuelBurnerPropFacetType
+        facetClass = AetherTemperatureFacet
+
+        temperatureDelta = -15      // negative cools, positive heats
+        temperatureRange = 3
+        forTemperature = true
+    }
+]
+```
+
+**How it works:**
+
+- The facet extends the vanilla fuel burner machinery, so temperature ramping, room distribution, and decay when unpowered are all handled by the games own code. Active state is slaved to the consumer facets powered state.
+- Temperature devices in Noble Fates are offsets, not thermostats. The device contributes its `temperatureDelta` to the rooms equilibrium temperature rather than cooling or heating to a setpoint.
+- Output dilutes with room size. Full output is calibrated to a room of `(temperatureRange + 1)^2` tiles. Bigger rooms dilute toward 50%, smaller rooms amplify past 100%. The efficiency line in the selection panel shows this ratio.
+- The player gets a mode choice (Always / As Needed / Never) in the selection panel. In As Needed mode the vanilla Maintain Temp toggle and Target Temp slider appear, giving thermostat behavior through the games own hysteresis logic.
+- Consumption is flat whenever powered, even while As Needed hysteresis has paused active output.
+
 ## Octdat Configuration Reference
 
 ### Consumer Facet Parameters
@@ -305,6 +438,8 @@ The Aether system is designed to work primarily through octdat configuration. Yo
 | `aetherConsumption` | float | 5 | Aether required per hour to function |
 | `requiresAether` | bool | true | Whether device needs aether to function |
 | `allowMultipleAetherSources` | bool | false | Can receive aether from multiple generators |
+| `networkId` | string | "" | Which network this device draws from. Empty is the default network |
+| `networkDisplayName` | string | "" | Name shown in UI messages. Falls back to `networkId`, then the managers `aetherName` for the default network |
 | `glowMaterials` | array | - | Materials that glow when powered |
 
 ### Generator Facet Parameters
@@ -318,6 +453,8 @@ The Aether system is designed to work primarily through octdat configuration. Yo
 | `baseOutput` | float | 50 | Total aether output |
 | `maxRelays` | int | 2 | Maximum relays that can be powered |
 | `maxBatteries` | int | 2 | Maximum batteries per generator |
+| `networkId` | string | "" | Which network this generator produces. Empty is the default network |
+| `networkDisplayName` | string | "" | Name shown in UI messages. Falls back to `networkId`, then the managers `aetherName` for the default network |
 
 ### Battery Facet Parameters
 

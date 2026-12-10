@@ -23,6 +23,7 @@ NFCore is a shared modding library that provides common utilities and functional
 - **Version Check**: `RequireVersion` for dependent mods
 - **Inter-Mod APIs**: `NFCore.Bus` typed registry, publish/consume services between mods
 - **Localization**: `NFCore.Localization` registers code-side strings into the loc harvest
+- **Terrain Slots**: automatic ground material index allocation, no more mod conflicts over terrain indices
 
 ## Setup as Dependency
 
@@ -91,3 +92,4 @@ NFCore settings are available in the game's **Options > Mods > NFCore** section:
 - [Lighting & Indicators](lighting.md)
 - [Inter-Mod APIs (Bus)](bus.md)
 - [Localization](localization.md)
+- [Terrain Slots](terrain-slots.md)
