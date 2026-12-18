@@ -110,7 +110,7 @@ public class HelloModManager : Manager<HelloModManager>
     public override void BeginInitialization()
     {
         base.BeginInitialization();
-        requirementsMet = NFCore.RequireVersion("1.4.7", "HelloMod");
+        requirementsMet = NFCore.RequireVersion("1.5.0", "HelloMod");
     }
 
     public override void GameLoaded(string filename, string path = null)

@@ -35,7 +35,7 @@ public class MyModBus : OctModBus
 
 A bus receives exactly one virtual method: `Loaded()`. Nothing else. No save loading, no new game, no ticking. Use this only for mods that purely install Harmony patches or publish a service and never need to know anything about the game state afterwards.
 
-If your mod references NFCore, derive from `NFCoreModBus` instead of the raw game class. It is the same single-callback shape, but isolates init exceptions per bus, records whether init succeeded for diagnostics, and makes your bus discoverable to other mods through `NFCore.Bus.FindBusses`. See [Inter-Mod APIs (Bus)](../modReferences/nfCore/bus.md).
+If your mod references NFCore, derive from `NFCoreModBus` instead of the raw game class. It is the same single-callback shape, but isolates init exceptions per bus, records whether init succeeded for diagnostics, and protects against duplicate mod copies running your patches twice. See [Inter-Mod APIs (Bus)](../modReferences/nfCore/bus.md).
 
 If you find yourself patching another mod's manager methods (or the game's) just to learn when a save loaded, that is a sign you wanted a manager instead.
 
@@ -49,7 +49,7 @@ public class MyModManager : Manager<MyModManager>
     public override void BeginInitialization()
     {
         base.BeginInitialization();
-        requirementsMet = NFCore.RequireVersion("1.4.6", "MyMod");
+        requirementsMet = NFCore.RequireVersion("1.5.0", "MyMod");
     }
 
     public override void GameLoaded(string filename, string path = null)

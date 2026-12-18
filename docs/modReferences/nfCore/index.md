@@ -59,7 +59,7 @@ private static bool requirementsMet;
 public override void BeginInitialization()
 {
     base.BeginInitialization();
-    requirementsMet = NFCore.RequireVersion("1.4.0", "MyMod");
+    requirementsMet = NFCore.RequireVersion("1.5.0", "MyMod");
 }
 
 public override void GameLoaded(string filename, string path = null)
@@ -77,9 +77,11 @@ entry points. Cleanup paths (`ResetGame`, `Destroy`) can stay ungated.
 
 NFCore settings are available in the game's **Options > Mods > NFCore** section:
 
-- **Global Logging**: Enable/disable logging for all NFCore-using mods (default: on)
-- **Verbose Logging**: Enable `Debug` output for diagnostics (default: off)
 - **Remember Window Positions**: Persist draggable window positions between sessions (default: on)
+- **Mod Logging keybinding**: Opens the Mod Logging window (default: RightAlt+L)
+
+Logging itself is controlled per mod in the Mod Logging window: each mod gets
+a logging toggle (default on) and a debug toggle (default off).
 
 ## Pages
 
