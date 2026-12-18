@@ -1863,6 +1863,7 @@
 <li><strong>Version Check</strong>: <code>RequireVersion</code> for dependent mods</li>
 <li><strong>Inter-Mod APIs</strong>: <code>NFCore.Bus</code> typed registry, publish/consume services between mods</li>
 <li><strong>Localization</strong>: <code>NFCore.Localization</code> registers code-side strings into the loc harvest</li>
+<li><strong>Terrain Slots</strong>: automatic ground material index allocation, no more mod conflicts over terrain indices</li>
 </ul>
 <h2 id="setup-as-dependency">Setup as Dependency</h2>
 <p>In your mod's <code>OctMod.info</code>:</p>
@@ -1888,7 +1889,7 @@ Store the result and gate every lifecycle method that does mod work:</p>
 public override void BeginInitialization()
 {
     base.BeginInitialization();
-    requirementsMet = NFCore.RequireVersion(&quot;1.4.0&quot;, &quot;MyMod&quot;);
+    requirementsMet = NFCore.RequireVersion(&quot;1.5.0&quot;, &quot;MyMod&quot;);
 }
 
 public override void GameLoaded(string filename, string path = null)
@@ -1903,10 +1904,11 @@ entry points. Cleanup paths (<code>ResetGame</code>, <code>Destroy</code>) can s
 <h2 id="configuration">Configuration</h2>
 <p>NFCore settings are available in the game's <strong>Options &gt; Mods &gt; NFCore</strong> section:</p>
 <ul>
-<li><strong>Global Logging</strong>: Enable/disable logging for all NFCore-using mods (default: on)</li>
-<li><strong>Verbose Logging</strong>: Enable <code>Debug</code> output for diagnostics (default: off)</li>
 <li><strong>Remember Window Positions</strong>: Persist draggable window positions between sessions (default: on)</li>
+<li><strong>Mod Logging keybinding</strong>: Opens the Mod Logging window (default: RightAlt+L)</li>
 </ul>
+<p>Logging itself is controlled per mod in the Mod Logging window: each mod gets
+a logging toggle (default on) and a debug toggle (default off).</p>
 <h2 id="pages">Pages</h2>
 <ul>
 <li><a href="logging-settings/">Logging &amp; Settings</a></li>
@@ -1918,6 +1920,7 @@ entry points. Cleanup paths (<code>ResetGame</code>, <code>Destroy</code>) can s
 <li><a href="lighting/">Lighting &amp; Indicators</a></li>
 <li><a href="bus/">Inter-Mod APIs (Bus)</a></li>
 <li><a href="localization/">Localization</a></li>
+<li><a href="terrain-slots/">Terrain Slots</a></li>
 </ul>
 
 

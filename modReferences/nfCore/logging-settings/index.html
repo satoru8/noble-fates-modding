@@ -1875,15 +1875,14 @@ NFCore.Logger.Log(&quot;Message&quot;, &quot;MyMod&quot;);
 NFCore.Logger.Warning(&quot;Warning&quot;, &quot;MyMod&quot;);
 NFCore.Logger.Error(&quot;Error&quot;, &quot;MyMod&quot;);
 
-// Verbose logging: emitted when the global Verbose Logging setting is on
-// OR when debug logging is enabled for this mod specifically
+// Debug logging: emitted only when debug is enabled for this mod specifically
 NFCore.Logger.Debug(&quot;Debug info&quot;, &quot;MyMod&quot;);
 
-// Lazy variant: the lambda only runs when verbose logging is on,
+// Lazy variant: the lambda only runs when debug is enabled for the mod,
 // so expensive message building costs nothing when disabled
 NFCore.Logger.Debug(() =&gt; $&quot;Scanned {results.Count} nodes&quot;, &quot;MyMod&quot;);
 
-// Critical: ALWAYS emitted, bypasses per-mod and global logging toggles.
+// Critical: ALWAYS emitted, bypasses per-mod logging toggles.
 // Reserve for unrecoverable diagnostics (save corruption class) where a
 // silenced report defeats the purpose. Do not use for anything routine.
 NFCore.Logger.Critical(&quot;Unrecoverable state detected&quot;, &quot;MyMod&quot;);
@@ -1907,9 +1906,10 @@ if (NFCore.IsModLoggingEnabled(&quot;MyMod&quot;))
     NFCore.Logger.Log($&quot;Detailed state: {ExpensiveDebugString()}&quot;, &quot;MyMod&quot;);
 }
 
-// Enable verbose debug output for one mod only, independent of the global
-// Verbose Logging setting. This is how you debug your own mod in a live
-// game without log spam from every other NFCore mod.
+// Enable debug output for one mod only. This is how you debug your own mod
+// in a live game without log spam from every other NFCore mod. Debug implies
+// logging: while debug is on the mod emits everything regardless of its
+// logging toggle.
 NFCore.SetModDebugEnabled(&quot;MyMod&quot;, true);
 
 if (NFCore.IsModDebugEnabled(&quot;MyMod&quot;))
@@ -1920,9 +1920,16 @@ if (NFCore.IsModDebugEnabled(&quot;MyMod&quot;))
 // Mods can surface the control window to their users directly
 NFCore.OpenLoggingControls();
 </code></pre>
-<p>Debug output for a mod is emitted when EITHER the global Verbose Logging
-setting is on OR the mod has debug enabled, AND the mods logging is enabled
-(logging is the master per-mod gate).</p>
+<p>The gate rules are deliberately simple: normal output (<code>Log</code>, <code>Warning</code>,
+<code>Error</code>) is controlled by the mods logging toggle, which defaults on. <code>Debug</code>
+output is controlled by the mods debug toggle alone, which defaults off.
+Debug implies logging: a mod with debug enabled emits everything even if its
+logging toggle is off, so there is no combination where a switch is on and
+its output is inexplicably missing.</p>
+<p><strong>Legacy compatibility:</strong> the removed global logging and verbose settings
+still exist as constant shims (<code>NFCore.IsGlobalLoggingEnabled</code> returns true,
+<code>NFCore.IsVerboseLoggingEnabled</code> returns false) because published third-party
+mods compiled against them. Do not use them in new code; they are obsolete.</p>
 <p><strong>When mods appear in the control window:</strong></p>
 <ul>
 <li>Mods that call <code>NFCore.RequireVersion</code> are registered automatically at
@@ -2029,11 +2036,11 @@ The `Instance` null check matters: `Apply()` can fire before your manager exists
 </tr>
 <tr>
 <td><code>Debug(message, modName)</code></td>
-<td>Verbose log (global Verbose Logging setting or per-mod debug enabled)</td>
+<td>Debug log, emitted only when the mod has debug enabled</td>
 </tr>
 <tr>
 <td><code>Debug(getMessage, modName)</code></td>
-<td>Lazy verbose log - <code>Func&lt;string&gt;</code> only evaluated when enabled</td>
+<td>Lazy debug log - <code>Func&lt;string&gt;</code> only evaluated when debug enabled</td>
 </tr>
 <tr>
 <td><code>LogOnce(message, modName)</code></td>
@@ -2060,15 +2067,15 @@ The `Instance` null check matters: `Apply()` can fire before your manager exists
 <tbody>
 <tr>
 <td><code>SetModLoggingEnabled(modName, enabled)</code></td>
-<td>Master per-mod logging gate; persists across restarts</td>
+<td>Per-mod logging gate; persists across restarts</td>
 </tr>
 <tr>
 <td><code>IsModLoggingEnabled(modName)</code></td>
-<td>Logging state including the global logging gate</td>
+<td>Logging state; true while debug is enabled even if logging is off</td>
 </tr>
 <tr>
 <td><code>SetModDebugEnabled(modName, enabled)</code></td>
-<td>Per-mod verbose opt-in; persists across restarts</td>
+<td>Per-mod debug opt-in; persists across restarts</td>
 </tr>
 <tr>
 <td><code>IsModDebugEnabled(modName)</code></td>

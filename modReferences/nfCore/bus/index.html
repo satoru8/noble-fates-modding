@@ -1411,6 +1411,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#lifecycle-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lifecycle hooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#api-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1896,14 +1907,7 @@ spotting a missing optional dependency.</p>
 already received an earlier api keep the old reference. Prefer <code>Bus.Get&lt;T&gt;()</code>
 at call time over caching the object.</p>
 <h2 id="octmodbus-interop">OctModBus interop</h2>
-<pre><code class="language-csharp">// Find live bus instances across the NFCore ecosystem. Instances
-// self-register when the game mounts their dll
-var providers = NFCore.Bus.FindBusses&lt;ISomeCapability&gt;();
-
-// Only busses built on NFCoreModBus are tracked. Busses from mods that do not
-// use NFCore are not discoverable; that is deliberate.
-
-// Bootstrap base class for pre-init work (Harmony patching, early setup).
+<pre><code class="language-csharp">// Bootstrap base class for pre-init work (Harmony patching, early setup).
 // Loaded() fires when your dll mounts, before octdat parsing and before
 // BeginInitialization:
 public class MyBootstrap : NFCoreModBus
@@ -1916,7 +1920,53 @@ public class MyBootstrap : NFCoreModBus
 <code>InitError</code> and <code>InitCompleted</code> on the instance, and aggregated by
 <code>NFCoreModBus.DescribeInitHealth()</code> into a per-bus status table. Useful for
 debug views and for triage when a player reports mod trouble: which ecosystem
-busses mounted, which threw during init, and the first line of the failure.</p>
+busses mounted, which threw during init, and the first line of the failure.
+The <em>Mod Bus Health</em> debug tool writes this table to Player.log in game.</p>
+<p>Duplicate protection is automatic. If a player enables two copies of the same
+mod (local and workshop), both load as separate assemblies and both bus
+instances would mount, running every patch twice. The first bus instance to
+claim a class name runs normally; later duplicates skip their <code>OnLoaded</code>, show
+as <code>duplicate, skipped</code> in the health table, and the player is told to disable
+one copy.</p>
+<h2 id="lifecycle-hooks">Lifecycle hooks</h2>
+<p>Beyond <code>OnLoaded</code>, NFCore's own manager forwards five game lifecycle moments to
+every bus.</p>
+<pre><code class="language-csharp">protected override void OnPostInitialize() { }
+protected override void OnGameLoaded(string filename) { }
+protected override void OnNewGame() { }
+protected override void OnSaveGame(string filename) { }
+protected override void OnTick(float dt) { }
+</code></pre>
+<p><code>OnPostInitialize</code> fires once per game launch after every manager (vanilla and
+mod) has finished Initialize/Initialized. All octdat is parsed and all managers
+exist, so this is the correct moment for cross-mod type scans, runtime settings
+generation, and settings-aware startup logic.</p>
+<p><code>OnGameLoaded</code> fires once per save load after deserialization fully completes,
+before play resumes. Note it also fires at boot when the main menu startup save
+loads, not only for player-initiated loads, and it does not fire for fresh new
+games. The filename is the save's name.</p>
+<p><code>OnNewGame</code> is the counterpart for fresh starts, fired after the game resets.</p>
+<p><code>OnSaveGame</code> fires after the save file has been written. It is a notification,
+not a preparation hook: you cannot use it to change what gets serialized.</p>
+<p><code>OnTick</code> fires every frame the game ticks its managers. <code>dt</code> is game time, so
+at high game speed it fires multiple times per frame. Keep the work cheap. This
+covers input polling and continuous state reactions with no MonoBehaviour and
+no manager.</p>
+<p>Hook ordering caveat: hooks fire during the game's per-manager dispatch loop,
+so another manager's own callback for the same moment may not have run yet. For
+<code>OnGameLoaded</code> the deserialization itself is fully complete regardless.</p>
+<p>Fault rule, uniform across all hooks: the first exception a bus throws in any
+hook is recorded into <code>InitError</code> and that bus receives no further hooks of any
+kind for the rest of the session. Isolation exists to protect the other mods
+and the game, not the faulting mod. If your per-load or per-frame logic is
+risky, wrap it in your own try/catch. Duplicate-skipped buses and buses that
+failed <code>OnLoaded</code> never receive hooks.</p>
+<pre><code class="language-csharp">protected override void OnLoaded()
+{
+    if (!NFCore.RequireVersion(&quot;1.6.0&quot;, ModName))
+        throw new InvalidOperationException(&quot;MyMod requires NFCore 1.6.0 or newer.&quot;);
+}
+</code></pre>
 <h2 id="api-reference">API Reference</h2>
 <table>
 <thead>
@@ -1951,11 +2001,7 @@ busses mounted, which threw during init, and the first line of the failure.</p>
 <td>Same, for consumers holding only a <code>Type</code></td>
 </tr>
 <tr>
-<td><code>FindBusses&lt;T&gt;()</code></td>
-<td>Live bus instances matching T (usually an interface) across self-registered <code>NFCoreModBus</code> instances</td>
-</tr>
-<tr>
-<td><code>NFCoreModBus.InitError</code> / <code>InitCompleted</code></td>
+<td><code>NFCoreModBus.InitError</code> / <code>InitCompleted</code> / <code>DuplicateSkipped</code></td>
 <td>Per-bus init outcome for diagnostics</td>
 </tr>
 <tr>

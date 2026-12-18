@@ -1940,7 +1940,7 @@
 }
 </code></pre>
 <p>A bus receives exactly one virtual method: <code>Loaded()</code>. Nothing else. No save loading, no new game, no ticking. Use this only for mods that purely install Harmony patches or publish a service and never need to know anything about the game state afterwards.</p>
-<p>If your mod references NFCore, derive from <code>NFCoreModBus</code> instead of the raw game class. It is the same single-callback shape, but isolates init exceptions per bus, records whether init succeeded for diagnostics, and makes your bus discoverable to other mods through <code>NFCore.Bus.FindBusses</code>. See <a href="../../modReferences/nfCore/bus/">Inter-Mod APIs (Bus)</a>.</p>
+<p>If your mod references NFCore, derive from <code>NFCoreModBus</code> instead of the raw game class. It is the same single-callback shape, but isolates init exceptions per bus, records whether init succeeded for diagnostics, and protects against duplicate mod copies running your patches twice. See <a href="../../modReferences/nfCore/bus/">Inter-Mod APIs (Bus)</a>.</p>
 <p>If you find yourself patching another mod's manager methods (or the game's) just to learn when a save loaded, that is a sign you wanted a manager instead.</p>
 <h2 id="minimal-manager-template">Minimal Manager Template</h2>
 <pre><code class="language-csharp">public class MyModManager : Manager&lt;MyModManager&gt;
@@ -1950,7 +1950,7 @@
     public override void BeginInitialization()
     {
         base.BeginInitialization();
-        requirementsMet = NFCore.RequireVersion(&quot;1.4.6&quot;, &quot;MyMod&quot;);
+        requirementsMet = NFCore.RequireVersion(&quot;1.5.0&quot;, &quot;MyMod&quot;);
     }
 
     public override void GameLoaded(string filename, string path = null)
